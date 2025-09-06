@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>留学申请表单</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 15px;
+        }
+
+        .nav-btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+
+        .nav-btn.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .nav-btn:not(.active) {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        .nav-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .section {
+            display: none;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+        }
+
+        #form-section {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        #form-section h2 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #333;
+            font-size: 28px;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 15px;
+            align-items: flex-end;
+        }
+
+        .form-row .form-group {
+            flex: 1;
+            margin-bottom: 0;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e1e5e9;
+            border-radius: 6px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .error {
+            border-color: #e74c3c !important;
+        }
+
+        .input-hint {
+            color: #666;
+            font-size: 12px;
+            margin-top: 3px;
+            font-style: italic;
+        }
+
+        .error-message {
+            color: #e74c3c;
+            font-size: 12px;
+            margin-top: 5px;
+        }
+
+        .success {
+            border-color: #27ae60 !important;
+        }
+
+        .btn {
+            background: #667eea;
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn:hover {
+            background: #5a67d8;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .qr-container {
+            text-align: center;
+            padding: 20px;
+        }
+
+        .qr-code {
+            margin: 20px 0;
+            padding: 20px;
+            background: white;
+            border-radius: 8px;
+            display: inline-block;
+        }
+
+        .students-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        .students-table th,
+        .students-table td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+
+        .students-table th {
+            background: #f8f9fa;
+            font-weight: 600;
+        }
+
+        .students-table tr:nth-child(even) {
+            background: #f9f9f9;
+        }
+
+        .action-btn {
+            padding: 4px 8px;
+            margin: 2px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .export-word {
+            background: #4285f4;
+            color: white;
+        }
+
+        .export-excel {
+            background: #0f9d58;
+            color: white;
+        }
+
+        .delete-btn {
+            background: #ea4335;
+            color: white;
+        }
+
+        @media (max-width: 768px) {
+            .form-row {
+                flex-direction: column;
+                gap: 0;
+            }
+
+            .form-row .form-group {
+                margin-bottom: 20px;
+            }
+
+            .nav-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .nav-btn {
+                width: 200px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>留学申请表单系统</h1>
+            <div class="nav-buttons">
+                <button class="nav-btn active" onclick="showSection('form')">学生填表</button>
+                <button class="nav-btn" onclick="showSection('admin')">管理界面</button>
+                <button class="nav-btn" onclick="showSection('qr')">二维码</button>
+            </div>
+        </div>
+
+        <!-- 学生表单部分 -->
+        <div id="form-section" class="section active">
+            <h2>留学申请表</h2>
+            <form id="studentForm">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="firstName">名字 (First Name) *</label>
+                        <input type="text" id="firstName" name="firstName" required>
+                        <div class="error-message" id="firstName-error"></div>
+                    </div>
+                    <div class="form-group">
+                        <label for="lastName">姓氏 (Last Name) *</label>
+                        <input type="text" id="lastName" name="lastName" required>
+                        <div class="error-message" id="lastName-error"></div>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="birthYear">出生年份 *</label>
+                        <select id="birthYear" name="birthYear" required>
+                            <option value="">选择年份</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="birthMonth">出生月份 *</label>
+                        <select id="birthMonth" name="birthMonth" required>
+                            <option value="">选择月份</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="birthDay">出生日期 *</label>
+                        <select id="birthDay" name="birthDay" required>
+                            <option value="">选择日期</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="gender">性别 *</label>
+                        <select id="gender" name="gender" required>
+                            <option value="">选择性别</option>
+                            <option value="Male">男</option>
+                            <option value="Female">女</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="nationality">国籍 *</label>
+                        <select id="nationality" name="nationality" required>
+                            <option value="">选择国籍</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="phone">电话号码 *</label>
+                        <input type="tel" id="phone" name="phone" required>
+                        <div class="error-message" id="phone-error"></div>
+                    </div>
+                    <div class="form-group">
+                        <label for="email">邮箱地址 *</label>
+                        <input type="email" id="email" name="email" required>
+                        <div class="error-message" id="email-error"></div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="homeAddress">家庭地址 (Home Address) *</label>
+                    <input type="text" id="homeAddress" name="homeAddress" placeholder="请用英文填写，包含字母、数字和符号" required>
+                    <div class="input-hint">只能包含英文字母、数字和符号，不能包含中文</div>
+                    <div class="error-message" id="homeAddress-error"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="postalCode">邮政编码 (Postal Code) *</label>
+                    <input type="text" id="postalCode" name="postalCode" placeholder="请用英文或数字填写" required>
+                    <div class="input-hint">只能包含英文字母、数字和符号，不能包含中文</div>
+                    <div class="error-message" id="postalCode-error"></div>
+                </div>
+
+                <div style="text-align: center; margin-top: 30px;">
+                    <button type="submit" class="btn">提交申请</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- 管理界面 -->
+        <div id="admin-section" class="section">
+            <h2>学生信息管理</h2>
+            <div style="margin-bottom: 20px;">
+                <button class="btn export-excel" onclick="exportAllToExcel()">导出全部为Excel</button>
+            </div>
+            <div id="studentsTable"></div>
+        </div>
+
+        <!-- 二维码部分 -->
+        <div id="qr-section" class="section">
+            <div class="qr-container">
+                <h2>表单二维码</h2>
+                <p>学生可以扫描此二维码填写表单</p>
+                <div class="qr-code" id="qrCode">
+                    <canvas id="qrCanvas"></canvas>
+                </div>
+                <p>网址: <span id="formUrl"></span></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- QR Code Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode/1.5.3/qrcode.min.js"></script>
+
+    <script>
+        // 全局变量
+        let students = JSON.parse(localStorage.getItem('students') || '[]');
+
+        // 国籍列表（中国、香港、澳门排前三）
+        const nationalities = [
+            'Chinese', 'Hong Kong', 'Macau',
+            'Afghan', 'Albanian', 'Algerian', 'American', 'Andorran', 'Angolan', 'Argentine', 'Armenian', 'Australian', 'Austrian', 'Azerbaijani', 'Bahamian', 'Bahraini', 'Bangladeshi', 'Barbadian', 'Belarusian', 'Belgian', 'Belizean', 'Beninese', 'Bhutanese', 'Bolivian', 'Bosnian', 'Brazilian', 'British', 'Bruneian', 'Bulgarian', 'Burkinabe', 'Burmese', 'Burundian', 'Cambodian', 'Cameroonian', 'Canadian', 'Cape Verdean', 'Central African', 'Chadian', 'Chilean', 'Colombian', 'Comoran', 'Congolese', 'Costa Rican', 'Croatian', 'Cuban', 'Cypriot', 'Czech', 'Danish', 'Djiboutian', 'Dominican', 'Dutch', 'East Timorese', 'Ecuadorean', 'Egyptian', 'Emirian', 'Equatorial Guinean', 'Eritrean', 'Estonian', 'Ethiopian', 'Fijian', 'Filipino', 'Finnish', 'French', 'Gabonese', 'Gambian', 'Georgian', 'German', 'Ghanaian', 'Greek', 'Grenadian', 'Guatemalan', 'Guinea-Bissauan', 'Guinean', 'Guyanese', 'Haitian', 'Herzegovinian', 'Honduran', 'Hungarian', 'Icelander', 'Indian', 'Indonesian', 'Iranian', 'Iraqi', 'Irish', 'Israeli', 'Italian', 'Ivorian', 'Jamaican', 'Japanese', 'Jordanian', 'Kazakhstani', 'Kenyan', 'Kittian and Nevisian', 'Kuwaiti', 'Kyrgyz', 'Laotian', 'Latvian', 'Lebanese', 'Liberian', 'Libyan', 'Liechtensteiner', 'Lithuanian', 'Luxembourgish', 'Macedonian', 'Malagasy', 'Malawian', 'Malaysian', 'Maldivan', 'Malian', 'Maltese', 'Marshallese', 'Mauritanian', 'Mauritian', 'Mexican', 'Micronesian', 'Moldovan', 'Monacan', 'Mongolian', 'Moroccan', 'Mosotho', 'Motswana', 'Mozambican', 'Namibian', 'Nauruan', 'Nepalese', 'New Zealander', 'Nicaraguan', 'Nigerian', 'Nigerien', 'North Korean', 'Norwegian', 'Omani', 'Pakistani', 'Palauan', 'Panamanian', 'Papua New Guinean', 'Paraguayan', 'Peruvian', 'Polish', 'Portuguese', 'Qatari', 'Romanian', 'Russian', 'Rwandan', 'Saint Lucian', 'Salvadoran', 'Samoan', 'San Marinese', 'Sao Tomean', 'Saudi', 'Scottish', 'Senegalese', 'Serbian', 'Seychellois', 'Sierra Leonean', 'Singaporean', 'Slovakian', 'Slovenian', 'Solomon Islander', 'Somali', 'South African', 'South Korean', 'Spanish', 'Sri Lankan', 'Sudanese', 'Surinamer', 'Swazi', 'Swedish', 'Swiss', 'Syrian', 'Taiwanese', 'Tajik', 'Tanzanian', 'Thai', 'Togolese', 'Tongan', 'Trinidadian or Tobagonian', 'Tunisian', 'Turkish', 'Tuvaluan', 'Ugandan', 'Ukrainian', 'Uruguayan', 'Uzbekistani', 'Venezuelan', 'Vietnamese', 'Welsh', 'Yemenite', 'Zambian', 'Zimbabwean'
+        ];
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeDateSelectors();
+            initializeNationalitySelector();
+            generateQRCode();
+            renderStudentsTable();
+            setupFormValidation();
+        });
+
+        // 初始化日期选择器
+        function initializeDateSelectors() {
+            const yearSelect = document.getElementById('birthYear');
+            const monthSelect = document.getElementById('birthMonth');
+            const daySelect = document.getElementById('birthDay');
+
+            // 年份 (1950-2010)
+            for (let year = 2010; year >= 1950; year--) {
+                const option = document.createElement('option');
+                option.value = year;
+                option.textContent = year;
+                yearSelect.appendChild(option);
+            }
+
+            // 月份
+            for (let month = 1; month <= 12; month++) {
+                const option = document.createElement('option');
+                option.value = month;
+                option.textContent = month + '月';
+                monthSelect.appendChild(option);
+            }
+
+            // 日期联动
+            yearSelect.addEventListener('change', updateDays);
+            monthSelect.addEventListener('change', updateDays);
+
+            function updateDays() {
+                const year = parseInt(yearSelect.value);
+                const month = parseInt(monthSelect.value);
+                
+                daySelect.innerHTML = '<option value="">选择日期</option>';
+                
+                if (year && month) {
+                    const daysInMonth = new Date(year, month, 0).getDate();
+                    for (let day = 1; day <= daysInMonth; day++) {
+                        const option = document.createElement('option');
+                        option.value = day;
+                        option.textContent = day + '日';
+                        daySelect.appendChild(option);
+                    }
+                }
+            }
+        }
+
+        // 初始化国籍选择器
+        function initializeNationalitySelector() {
+            const nationalitySelect = document.getElementById('nationality');
+            nationalities.forEach(nationality => {
+                const option = document.createElement('option');
+                option.value = nationality;
+                option.textContent = nationality;
+                nationalitySelect.appendChild(option);
+            });
+        }
+
+        // 表单验证
+        function setupFormValidation() {
+            const form = document.getElementById('studentForm');
+            const inputs = form.querySelectorAll('input');
+
+            inputs.forEach(input => {
+                input.addEventListener('blur', validateField);
+                input.addEventListener('input', clearError);
+            });
+
+            form.addEventListener('submit', handleSubmit);
+        }
+
+        function validateField(e) {
+            const field = e.target;
+            const value = field.value.trim();
+            const fieldName = field.name;
+
+            clearError(e);
+
+            switch(fieldName) {
+                case 'firstName':
+                case 'lastName':
+                    if (!/^[A-Za-z\s]+$/.test(value)) {
+                        showError(field, '只能包含英文字母');
+                        return false;
+                    }
+                    break;
+                case 'phone':
+                    if (!/^\d+$/.test(value)) {
+                        showError(field, '只能包含数字');
+                        return false;
+                    }
+                    break;
+                case 'homeAddress':
+                case 'postalCode':
+                    if (!/^[A-Za-z0-9\s\.,#\-\/\(\)]+$/.test(value)) {
+                        showError(field, '只能包含英文字母、数字和符号，不能包含中文');
+                        return false;
+                    }
+                    break;
+                case 'email':
+                    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
+                        showError(field, '请输入有效的邮箱地址');
+                        return false;
+                    }
+                    break;
+            }
+
+            field.classList.add('success');
+            return true;
+        }
+
+        function showError(field, message) {
+            field.classList.add('error');
+            const errorElement = document.getElementById(field.name + '-error');
+            if (errorElement) {
+                errorElement.textContent = message;
+            }
+        }
+
+        function clearError(e) {
+            const field = e.target;
+            field.classList.remove('error', 'success');
+            const errorElement = document.getElementById(field.name + '-error');
+            if (errorElement) {
+                errorElement.textContent = '';
+            }
+        }
+
+        function handleSubmit(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(e.target);
+            const student = {};
+            let isValid = true;
+
+            // 验证所有字段
+            for (let [key, value] of formData.entries()) {
+                student[key] = value.trim();
+            }
+
+            // 验证必填字段
+            const requiredFields = ['firstName', 'lastName', 'birthYear', 'birthMonth', 'birthDay', 'gender', 'nationality', 'phone', 'email', 'homeAddress', 'postalCode'];
+            requiredFields.forEach(field => {
+                if (!student[field]) {
+                    const element = document.getElementById(field);
+                    showError(element, '此字段为必填项');
+                    isValid = false;
+                }
+            });
+
+            // 验证格式
+            const inputs = e.target.querySelectorAll('input');
+            inputs.forEach(input => {
+                if (!validateField({target: input})) {
+                    isValid = false;
+                }
+            });
+
+            if (isValid) {
+                // 添加提交时间和ID
+                student.id = Date.now();
+                student.submitTime = new Date().toLocaleString('zh-CN');
+                
+                students.push(student);
+                localStorage.setItem('students', JSON.stringify(students));
+                
+                alert('申请提交成功！');
+                e.target.reset();
+                
+                // 清除验证状态
+                inputs.forEach(input => {
+                    input.classList.remove('success', 'error');
+                    const errorElement = document.getElementById(input.name + '-error');
+                    if (errorElement) errorElement.textContent = '';
+                });
+                
+                renderStudentsTable();
+            }
+        }
+
+        // 切换页面部分
+        function showSection(sectionName) {
+            document.querySelectorAll('.section').forEach(section => {
+                section.classList.remove('active');
+            });
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+
+            document.getElementById(sectionName + '-section').classList.add('active');
+            event.target.classList.add('active');
+
+            if (sectionName === 'admin') {
+                renderStudentsTable();
+            }
+        }
+
+        // 渲染学生表格
+        function renderStudentsTable() {
+            const container = document.getElementById('studentsTable');
+            
+            if (students.length === 0) {
+                container.innerHTML = '<p>暂无学生信息</p>';
+                return;
+            }
+
+            let html = `
+                <table class="students-table">
+                    <thead>
+                        <tr>
+                            <th>姓名</th>
+                            <th>出生日期</th>
+                            <th>性别</th>
+                            <th>国籍</th>
+                            <th>电话</th>
+                            <th>邮箱</th>
+                            <th>家庭地址</th>
+                            <th>邮政编码</th>
+                            <th>提交时间</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+
+            students.forEach(student => {
+                html += `
+                    <tr>
+                        <td>${student.firstName} ${student.lastName}</td>
+                        <td>${student.birthYear}-${student.birthMonth}-${student.birthDay}</td>
+                        <td>${student.gender === 'Male' ? '男' : '女'}</td>
+                        <td>${student.nationality}</td>
+                        <td>${student.phone}</td>
+                        <td>${student.email}</td>
+                        <td>${student.homeAddress}</td>
+                        <td>${student.postalCode}</td>
+                        <td>${student.submitTime}</td>
+                        <td>
+                            <button class="action-btn export-word" onclick="exportToWord(${student.id})">导出Word</button>
+                            <button class="action-btn delete-btn" onclick="deleteStudent(${student.id})">删除</button>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            html += '</tbody></table>';
+            container.innerHTML = html;
+        }
+
+        // 生成二维码
+        function generateQRCode() {
+            const canvas = document.getElementById('qrCanvas');
+            const url = window.location.href;
+            document.getElementById('formUrl').textContent = url;
+
+            QRCode.toCanvas(canvas, url, {
+                width: 200,
+                margin: 2,
+                color: {
+                    dark: '#000000',
+                    light: '#FFFFFF'
+                }
+            });
+        }
+
+        // 导出单个学生到Word
+        function exportToWord(studentId) {
+            const student = students.find(s => s.id === studentId);
+            if (!student) return;
+
+            const content = `
+                留学申请表
+                
+                基本信息：
+                姓名：${student.firstName} ${student.lastName}
+                出生日期：${student.birthYear}年${student.birthMonth}月${student.birthDay}日
+                性别：${student.gender === 'Male' ? '男' : '女'}
+                国籍：${student.nationality}
+                联系方式：
+                电话：${student.phone}
+                邮箱：${student.email}
+                家庭地址：${student.homeAddress}
+                邮政编码：${student.postalCode}
+                
+                申请时间：${student.submitTime}
+            `;
+
+            downloadTextAsFile(content, `${student.firstName}_${student.lastName}_申请表.txt`);
+        }
+
+        // 导出所有学生到Excel
+        function exportAllToExcel() {
+            if (students.length === 0) {
+                alert('暂无数据可导出');
+                return;
+            }
+
+            let csv = '姓名,出生日期,性别,国籍,电话,邮箱,家庭地址,邮政编码,提交时间\n';
+            students.forEach(student => {
+                csv += `"${student.firstName} ${student.lastName}","${student.birthYear}-${student.birthMonth}-${student.birthDay}","${student.gender === 'Male' ? '男' : '女'}","${student.nationality}","${student.phone}","${student.email}","${student.homeAddress}","${student.postalCode}","${student.submitTime}"\n`;
+            });
+
+            downloadTextAsFile(csv, '学生申请信息.csv');
+        }
+
+        // 下载文件
+        function downloadTextAsFile(content, filename) {
+            const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = filename;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        // 删除学生
+        function deleteStudent(studentId) {
+            if (confirm('确定要删除这个学生的信息吗？')) {
+                students = students.filter(s => s.id !== studentId);
+                localStorage.setItem('students', JSON.stringify(students));
+                renderStudentsTable();
+            }
+        }
+    </script>
+</body>
+</html>
